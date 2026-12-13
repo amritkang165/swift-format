@@ -4721,7 +4721,9 @@ private final class TokenStreamCreator: SyntaxVisitor {
       after(postfixIfExpr.lastToken(viewMode: .sourceAccurate), tokens: .contextualBreakingEnd)
 
       for clause in postfixIfExpr.config.clauses {
-        before(clause.poundKeyword, tokens: .break(.contextual, size: 0, newlines: .soft))
+        // A postfix #if must start on a new line even when its base suppresses line breaks.
+        let newlines: NewlineBehavior = clause.poundKeyword.tokenKind == .poundIf ? .hard : .soft
+        before(clause.poundKeyword, tokens: .break(.contextual, size: 0, newlines: newlines))
       }
       before(postfixIfExpr.config.poundEndif, tokens: .break(.contextual, size: 0, newlines: .soft))
 

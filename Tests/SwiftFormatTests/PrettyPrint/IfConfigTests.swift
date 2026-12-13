@@ -433,6 +433,34 @@ final class IfConfigTests: PrettyPrintTestCase {
     assertPrettyPrintEqual(input: input, expected: expected, linelength: 45)
   }
 
+  func testPostfixPoundIfStartsOnNewLineWhenReflowingChain() {
+    let input =
+      """
+      Text("hi")
+        .modifierA()
+      #if os(macOS)
+        .modifierB()
+      #else
+        .modifierC()
+      #endif
+      """
+
+    let expected =
+      """
+      Text("hi").modifierA()
+        #if os(macOS)
+          .modifierB()
+        #else
+          .modifierC()
+        #endif
+
+      """
+
+    var configuration = Configuration.forTesting
+    configuration.respectsExistingLineBreaks = false
+    assertPrettyPrintEqual(input: input, expected: expected, linelength: 100, configuration: configuration)
+  }
+
   func testPostfixPoundIfWithTypeInModifier() {
     let input =
       """
