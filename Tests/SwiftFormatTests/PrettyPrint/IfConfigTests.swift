@@ -461,6 +461,37 @@ final class IfConfigTests: PrettyPrintTestCase {
     assertPrettyPrintEqual(input: input, expected: expected, linelength: 100, configuration: configuration)
   }
 
+  func testAdjacentPostfixPoundIfsDoNotAddBlankLines() {
+    let input =
+      """
+      let view = Text("hi").modifierA()
+      #if os(macOS)
+        .modifierB()
+      #endif
+      #if DEBUG
+        .modifierC()
+      #endif
+        .modifierD()
+      """
+
+    let expected =
+      """
+      let view = Text("hi").modifierA()
+        #if os(macOS)
+          .modifierB()
+        #endif
+        #if DEBUG
+          .modifierC()
+        #endif
+        .modifierD()
+
+      """
+
+    var configuration = Configuration.forTesting
+    configuration.respectsExistingLineBreaks = false
+    assertPrettyPrintEqual(input: input, expected: expected, linelength: 100, configuration: configuration)
+  }
+
   func testPostfixPoundIfWithTypeInModifier() {
     let input =
       """
